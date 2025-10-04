@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Plankeneinteilung am Hauptspant</title>
+<style>
+  :root { --gap: 12px; --radius: 14px; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    margin: 0; padding: clamp(12px,2.5vw,28px);
+    background: #0f172a; color: #e5e7eb;
+  }
+  header { display:flex; align-items:center; gap:12px; margin-bottom: 8px; }
+  header img.logo {
+    width: 48px; height: 48px; object-fit: cover; border-radius: 50%;
+    background:#111827; border:1px solid #1f2937; box-shadow: 0 4px 18px rgba(0,0,0,.35);
+    flex: none;
+  }
+  header .ttl { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  header h1 { font-size: clamp(18px,5.5vw,28px); margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  p.helper { margin: 6px 0 14px; opacity: .9; max-width: 1100px; font-size: clamp(13px,3.5vw,16px); }
+  .card {
+    background: #111827; border: 1px solid #1f2937;
+    border-radius: var(--radius); padding: clamp(12px,3vw,20px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35); margin-bottom: 14px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+  @media (min-width:980px){ .grid-2 { grid-template-columns: 1fr 1fr; } }
+  label { display: block; font-size: 14px; opacity: .95; margin-bottom: 6px; }
+  input[type="number"]{
+    width: 100%; font-size: clamp(16px,4.2vw,18px); padding: 14px 14px;
+    border-radius: 12px; border: 1px solid #374151;
+    background: #0b1220; color: #e5e7eb; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  input[type="number"].error { border-color:#ef4444; background:#1b0f11; }
+  .hint { font-size: 12px; opacity:.7; margin-top: 4px; }
+  .warn { color:#fbbf24; font-size:13px; margin-top:6px; }
+  .result { background:#0b1220; border:1px solid #374151; border-radius: 12px; padding: 10px 12px; }
+  .result h3 { margin: 0 0 6px; font-size: 15px; opacity: .95; }
+  .result .value { font-size: clamp(17px,4vw,22px); font-weight: 600; }
+  .muted { opacity: .75; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: clamp(14px,3.8vw,16px); }
+  th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid #1f2937; }
+  th:first-child, td:first-child { text-align: left; }
+  .section-title { font-size: 16px; font-weight: 600; margin: 6px 0 4px; opacity: .95; }
+  .row { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+  @media (min-width:640px){ .row { grid-template-columns: 1fr 1fr; } }
+  .badge { font-size:12px; padding:2px 8px; border-radius:999px; background:#1f2937; }
+  .ok { color:#34d399; }
+  .bad { color:#ef4444; }
+</style>
+</head>
+<body>
+  <header>
+    <img class="logo" alt="Logo" src="data:image/jpeg;base64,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">
+    <div class="ttl">
+      <h1>Plankeneinteilung am Hauptspant</h1>
+    </div>
+  </header>
+
+  <p class="helper">
+    Geben Sie die Plankenstärke und die gewünschte Breite des Schergangs in die Eingabefelder ein.
+    Geben Sie zudem das Bogenmaß vom Deck bis zur Mitte der Kimm und das Bogenmaß von der Kimm bis zum Kiel an.
+    Der Rechner ermittelt eine möglichst harmonische Einteilung.
+  </p>
+
+  <div class="card">
+    <div class="grid grid-2">
+      <div>
+        <div class="section-title">Eingaben</div>
+        <div class="row">
+          <div>
+            <label for="t">Plankenstärke [mm]</label>
+            <input id="t" type="number" inputmode="decimal" value="28" min="1" step="0.1">
+          </div>
+          <div>
+            <label for="scher">Plankenbreite Schergang [mm]</label>
+            <input id="scher" type="number" inputmode="decimal" value="120" min="10" step="0.1">
+            <div id="scherHint" class="hint"></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="Ltop">Bogenmaß Scher → Kimm (bis Mitte) [mm]</label>
+            <input id="Ltop" type="number" inputmode="decimal" value="330.8" min="1" step="0.1">
+          </div>
+          <div>
+            <label for="Lbot">Bogenmaß Kimm (Mitte) → Kiel [mm]</label>
+            <input id="Lbot" type="number" inputmode="decimal" value="534.0" min="1" step="0.1">
+          </div>
+        </div>
+        <div class="hint">Kimmposition darf zur Optimierung automatisch um ±40&nbsp;mm abweichen.</div>
+      </div>
+
+      <div>
+        <div class="section-title">Ergebnis</div>
+        <div class="result">
+          <h3>Kimm (Breite &amp; Versatz)</h3>
+          <div class="value">Breite ≈ <span id="kimmW">–</span> mm &nbsp;|&nbsp; Versatz <span id="delta">0</span> mm</div>
+          <div class="muted">Ziel: 70–80&nbsp;% von Scher; Versatz relativ zur Mitte.</div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div class="result">
+            <h3>Freibord (Scher → Kimm)</h3>
+            <div class="value"><span id="n1">–</span> Planken &nbsp;•&nbsp; d = <span id="d1">–</span> mm</div>
+          </div>
+          <div class="result">
+            <h3>Unter Wasser (Kimm → Kiel)</h3>
+            <div class="value"><span id="n2">–</span> Planken &nbsp;•&nbsp; d = <span id="d2">–</span> mm</div>
+          </div>
+        </div>
+
+        <div class="result" style="margin-top:12px;">
+          <h3>Kielbreite</h3>
+          <div class="value"><span id="kielW">–</span> mm <span id="kielOk" class="badge"></span></div>
+          <div class="muted">Muss im GL-Bereich für die angegebene Stärke liegen.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="glWarn" class="warn" style="display:none;">Hinweis: Die Schergang-Breite liegt <b>außerhalb</b> der GL-Vorgaben für diese Plankenstärke.</div>
+
+    <div class="result" style="margin-top:16px;">
+      <h3>Breitenliste [mm] (0,5er Anzeige) – Scher → … → Kimm → … → Kiel</h3>
+      <table id="tbl">
+        <thead><tr><th>#</th><th>Breite [mm]</th><th class="muted" style="text-align:left;">Abschnitt</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="muted" style="margin-top:8px;">
+        Summe (Anzeige, 0,5&nbsp;mm): <b><span id="sumDisp">–</span> mm</b> •
+        Summe (exakt): <b><span id="sumExact">–</span> mm</b> •
+        Ziel: <b><span id="sumTarget">–</span> mm</b>
+      </div>
+    </div>
+  </div>
+
+<script>
+function r1(x){ const p=10; return Math.round((x+Number.EPSILON)*p)/p; }
+function clamp(x,a,b){ return Math.max(a, Math.min(b, x)); }
+
+const GL_BANDS = [
+  {min:0,   max:12,  wmin:75,  wmax:85},
+  {min:13,  max:16,  wmin:85,  wmax:100},
+  {min:17,  max:20,  wmin:100, wmax:110},
+  {min:21,  max:25,  wmin:110, wmax:120},
+  {min:26,  max:30,  wmin:120, wmax:135},
+  {min:31,  max:36,  wmin:130, wmax:150},
+  {min:37,  max:41,  wmin:140, wmax:160},
+  {min:42,  max:46,  wmin:150, wmax:170},
+  {min:47,  max:52,  wmin:160, wmax:180},
+];
+
+function bandForThickness(t){
+  for(const b of GL_BANDS){ if(t >= b.min && t <= b.max) return b; }
+  if(t < GL_BANDS[0].min) return GL_BANDS[0];
+  return GL_BANDS[GL_BANDS.length-1];
+}
+
+// exact top given Ltop (to mid Kimm) and n1: solve for K (end) and d1
+function exactTop(LtopMid, Scher, n1){
+  // n1/2*(Scher + K) = LtopMid + 0.5*K  =>  K = (2*LtopMid - n1*Scher)/(n1 - 1)
+  const K = (2*LtopMid - n1*Scher)/(n1 - 1);
+  const d = (K - Scher)/(n1 - 1);
+  const list = []; for(let i=0;i<n1;i++) list.push(Scher + i*d);
+  return {K, d, list};
+}
+
+// exact bottom given Lbot (from mid Kimm) and n2: solve for Kiel and d2
+function exactBottom(LbotMid, K, n2){
+  // n2/2*(K + Kiel) = LbotMid + 0.5*K  => Kiel = (2*LbotMid + K - n2*K)/n2
+  const Kiel = (2*LbotMid + K - n2*K)/n2;
+  const d = (Kiel - K)/(n2 - 1);
+  const list = []; for(let i=0;i<n2;i++) list.push(K + i*d);
+  return {Kiel, d, list};
+}
+
+function quantizeHalfPreserveTotal(vals, total){
+  const step = 0.5;
+  const scaled = vals.map(v => v/step);
+  const floors = scaled.map(x => Math.floor(x));
+  const fracs = scaled.map((x,i) => [x - floors[i], i]);
+  let sumFloors = floors.reduce((a,b)=>a+b,0);
+  const target = Math.round(total/step); // nearest 0.5
+  let need = target - sumFloors;
+  fracs.sort((a,b)=> b[0]-a[0]);
+  const res = floors.slice();
+  if(need > 0){
+    for(let k=0;k<need && k<res.length;k++) res[fracs[k][1]] += 1;
+  } else if(need < 0){
+    fracs.sort((a,b)=> a[0]-b[0]);
+    for(let k=0;k<(-need) && k<res.length;k++) res[fracs[k][1]] = Math.max(0, res[fracs[k][1]] - 1);
+  }
+  return res.map(x => x*step);
+}
+
+function solve(){
+  const t = parseFloat(document.getElementById('t').value || '0');
+  const Scher = parseFloat(document.getElementById('scher').value || '0');
+  const LtopMid0 = parseFloat(document.getElementById('Ltop').value || '0');
+  const LbotMid0 = parseFloat(document.getElementById('Lbot').value || '0');
+  const Ltotal = LtopMid0 + LbotMid0;
+
+  const band = bandForThickness(t);
+  const inRange = (Scher >= band.wmin && Scher <= band.wmax);
+  const scherInput = document.getElementById('scher');
+  const hint = document.getElementById('scherHint');
+  const glWarn = document.getElementById('glWarn');
+  if(inRange){ scherInput.classList.remove('error'); hint.textContent = `zulässig: ${band.wmin}–${band.wmax} mm`; glWarn.style.display='none'; }
+  else { scherInput.classList.add('error'); hint.textContent = `zulässig: ${band.wmin}–${band.wmax} mm`; glWarn.style.display='block'; }
+
+  let best = null;
+  for(let delta=-40; delta<=40; delta+=1){
+    const LtopMid = LtopMid0 + delta;
+    const LbotMid = LbotMid0 - delta;
+    if(LtopMid <= 0 || LbotMid <= 0) continue;
+
+    for(let n1=2; n1<=30; n1++){
+      const top = exactTop(LtopMid, Scher, n1);
+      if(!(top.d <= 0)) continue; // must decrease
+      const K = top.K;
+      const r = K / Scher;
+      let penR = 0; if(r < 0.70) penR = 0.70 - r; else if(r > 0.80) penR = r - 0.80;
+
+      for(let n2=2; n2<=30; n2++){
+        const bot = exactBottom(LbotMid, K, n2);
+        if(!(bot.d >= 0)) continue;
+        const Kiel = bot.Kiel;
+
+        let penKiel = 0;
+        if(Kiel < band.wmin) penKiel = (band.wmin - Kiel);
+        else if(Kiel > band.wmax) penKiel = (Kiel - band.wmax);
+
+        const penDelta = Math.abs(delta)/40;
+        const score = penR*5 + penKiel*8 + penDelta*0.5;
+
+        if(best===null || score < best.score){
+          best = {score, delta, n1, n2, top, bot, K, Kiel, band, LtopMid, LbotMid};
+        }
+      }
+    }
+  }
+
+  const tbl = document.querySelector('#tbl tbody'); tbl.innerHTML = '';
+
+  if(!best){
+    ['kimmW','delta','n1','d1','n2','d2','kielW','sumDisp','sumExact','sumTarget'].forEach(id=>document.getElementById(id).textContent='–');
+    document.getElementById('kielOk').textContent='';
+    return;
+  }
+
+  const listTop = best.top.list;
+  const listBot = best.bot.list;
+  const combinedExact = listTop.concat(listBot.slice(1)); // Kimm nur 1x
+  const sumExact = combinedExact.reduce((a,b)=>a+b,0);
+  const targetTotal = Ltotal;
+
+  const disp = quantizeHalfPreserveTotal(combinedExact, targetTotal);
+  const sumDisp = disp.reduce((a,b)=>a+b,0);
+
+  document.getElementById('kimmW').textContent = r1(best.K).toFixed(1);
+  document.getElementById('delta').textContent = best.delta.toFixed(0);
+  document.getElementById('n1').textContent = best.n1;
+  document.getElementById('d1').textContent = r1(best.top.d).toFixed(1);
+  document.getElementById('n2').textContent = best.n2;
+  document.getElementById('d2').textContent = r1(best.bot.d).toFixed(1);
+  document.getElementById('kielW').textContent = r1(best.Kiel).toFixed(1);
+  const kielOk = document.getElementById('kielOk');
+  if(best.Kiel >= band.wmin && best.Kiel <= band.wmax){ kielOk.textContent='OK · GL '+band.wmin+'–'+band.wmax+' mm'; kielOk.className='badge ok'; }
+  else { kielOk.textContent='außerhalb · GL '+band.wmin+'–'+band.wmax+' mm'; kielOk.className='badge bad'; }
+
+  const split = listTop.length;
+  disp.forEach((v,i)=>{
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td'); td1.textContent = (i+1);
+    const td2 = document.createElement('td'); td2.textContent = v.toFixed(1);
+    const td3 = document.createElement('td'); td3.textContent = (i < split ? 'Freibord' : 'Unter Wasser'); td3.className='muted'; td3.style.textAlign='left';
+    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+    tbl.appendChild(tr);
+  });
+
+  document.getElementById('sumDisp').textContent = sumDisp.toFixed(1);
+  document.getElementById('sumExact').textContent = r1(sumExact).toFixed(1);
+  document.getElementById('sumTarget').textContent = r1(targetTotal).toFixed(1);
+}
+
+['t','scher','Ltop','Lbot'].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener('input', solve);
+  el.addEventListener('change', solve);
+});
+window.addEventListener('load', solve);
+</script>
+</body>
+</html>
